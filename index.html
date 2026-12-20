@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پښتو لیک‌بدلون — Pashto Transliterate</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Noto Naskh Arabic", Tahoma, sans-serif; background: linear-gradient(160deg,#1a2e1f,#2e4634); color:#f3ead8; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:2rem 1rem; }
+  h1 { font-size:1.8rem; margin-bottom:.3rem; }
+  .sub { color:#cbbf9f; margin-bottom:1.6rem; }
+  .box { width:100%; max-width:640px; }
+  textarea { width:100%; min-height:110px; border-radius:14px; border:1px solid rgba(203,191,159,.4); background:rgba(255,255,255,.07); color:#f3ead8; padding:1rem; font-size:1.15rem; font-family:inherit; }
+  textarea.roman { direction:ltr; text-align:left; }
+  .out { margin-top:1rem; background:rgba(255,255,255,.06); border:1px solid rgba(203,191,159,.35); border-radius:14px; padding:1.2rem 1rem; font-size:1.6rem; line-height:2; min-height:90px; }
+  button { margin-top:1rem; background:#c9a227; color:#1a2e1f; border:none; padding:.6rem 1.6rem; border-radius:999px; font-size:1.05rem; font-family:inherit; font-weight:bold; cursor:pointer; }
+  footer { margin-top:2rem; color:#a99a76; font-size:.85rem; }
+  footer a { color:#c9a227; }
+</style>
+</head>
+<body>
+  <h1>پښتو لیک‌بدلون</h1>
+  <p class="sub">په انګلیسي تورو پښتو ولیکه، په پښتو خط کې یې واخله</p>
+  <div class="box">
+    <textarea class="roman" id="input" placeholder="za pashto wayam"></textarea>
+    <div class="out" id="output">زه پښتو وایم</div>
+    <button id="copy">کاپي کړه</button>
+  </div>
+  <footer><a href="https://github.com/digitaldrift201-tech/pashto-transliterate">pashto-transliterate په GitHub کې</a></footer>
+<script>
+const WORDS = {"za":"زه","ta":"ته","da":"دا","de":"دی","di":"دي","pashto":"پښتو","kabul":"کابل","afghanistan":"افغانستان","salam":"سلام","manana":"مننه","kha":"ښه","der":"ډېر","kor":"کور","kitab":"کتاب","malgari":"ملګری","watan":"وطن","mina":"مینه","zra":"زړه","stargi":"سترګې","spogmai":"سپوږمۍ","lmar":"لمر","oba":"اوبه","chai":"چای","mor":"مور","ror":"ورور","khor":"خور","zoy":"زوی","shahar":"ښار","kali":"کلی","ghar":"غر","gul":"ګل","shpa":"شپه","wraz":"ورځ","sahar":"سهار","makham":"ماښام","os":"اوس","sabaa":"سبا","wayam":"وایم","wayi":"وايي","kawam":"کوم","zam":"ځم","rasha":"راشه","zama":"زما","staa":"ستا","hagha":"هغه","sa":"څه","cherta":"چېرته","kala":"کله","sanga":"څنګه","wali":"ولې","ho":"هو","ye":"یې","na":"نه","aw":"او","pa":"په","ke":"کې","la":"له","tar":"تر"};
+const DIGRAPHS = {"kh":"خ","gh":"غ","ch":"چ","sh":"ش","zh":"ژ","ts":"څ","dz":"ځ","aa":"ا","ai":"ای","au":"او","ei":"ې","ay":"ای"};
+const LETTERS = {"b":"ب","p":"پ","t":"ت","s":"س","j":"ج","d":"د","r":"ر","z":"ز","f":"ف","q":"ق","k":"ک","g":"ګ","l":"ل","m":"م","n":"ن","w":"و","h":"ه","y":"ی","x":"ښ","c":"څ","T":"ټ","D":"ډ","R":"ړ","N":"ڼ","S":"ښ","Z":"ږ","C":"څ","J":"ځ"};
+const VM = {"a":"","i":"","u":"","e":"ې","o":"و"};
+const VF = {"a":"ه","i":"ي","u":"و","e":"ې","o":"و"};
+const VI = {"a":"ا","i":"اې","u":"او","e":"اې","o":"او"};
+
+function convertWord(word) {
+  const lower = word.toLowerCase();
+  if (WORDS[lower]) return WORDS[lower];
+  let out = "", i = 0;
+  while (i < word.length) {
+    const two = word.slice(i, i + 2);
+    if (DIGRAPHS[two] && two === two.toLowerCase()) { out += DIGRAPHS[two]; i += 2; continue; }
+    const ch = word[i], low = ch.toLowerCase();
+    if ("aiueo".includes(low) && ch === low) {
+      out += i === 0 ? VI[low] : (i === word.length - 1 ? VF[low] : VM[low]);
+    } else if (LETTERS[ch]) out += LETTERS[ch];
+    else if (LETTERS[low]) out += LETTERS[low];
+    else out += ch;
+    i++;
+  }
+  return out;
+}
+function transliterate(text) {
+  return text.split(/(\W+)/).map(p => p && /[A-Za-z]/.test(p[0]) ? convertWord(p) : p).join("");
+}
+const input = document.getElementById("input"), output = document.getElementById("output");
+input.addEventListener("input", () => output.textContent = transliterate(input.value) || "…");
+document.getElementById("copy").addEventListener("click", async e => {
+  try { await navigator.clipboard.writeText(output.textContent); e.target.textContent = "کاپي شوه ✓"; setTimeout(() => e.target.textContent = "کاپي کړه", 1500); } catch (_) {}
+});
+</script>
+</body>
+</html>
